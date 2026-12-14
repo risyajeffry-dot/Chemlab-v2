@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 8 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidLook(look) {
+      return look is map
+        && look.keys().hasAll([
+          'gender',
+          'skinTone',
+          'hairColor',
+          'hairStyle',
+          'eyeColor',
+          'hijab',
+          'hijabColor',
+          'headgear'
+        ])
+        && look.keys().hasOnly([
+          'specialId',
+          'gender',
+          'skinTone',
+          'hairColor',
+          'hairStyle',
+          'eyeColor',
+          'hijab',
+          'hijabColor',
+          'headgear',
+          'bg'
+        ])
+        && look.gender is string && (look.gender == 'male' || look.gender == 'female')
+        && look.skinTone is string && look.skinTone.size() >= 3 && look.skinTone.size() <= 20
+        && look.hairColor is string && look.hairColor.size() >= 3 && look.hairColor.size() <= 20
+        && look.hairStyle is string && look.hairStyle.size() >= 1 && look.hairStyle.size() <= 24
+        && look.eyeColor is string && look.eyeColor.size() >= 3 && look.eyeColor.size() <= 20
+        && look.hijab is bool
+        && look.hijabColor is string && look.hijabColor.size() >= 3 && look.hijabColor.size() <= 20
+        && look.headgear is string && look.headgear.size() >= 1 && look.headgear.size() <= 24
+        && (!('specialId' in look) || (look.specialId is string && look.specialId.size() <= 32))
+        && (!('bg' in look) || (look.bg is string && look.bg.size() <= 20));
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && s.keys().hasAll(['sfxVolume', 'bgmVolume', 'sfxMuted', 'bgmMuted', 'haptics', 'quality'])
+        && s.keys().hasOnly(['sfxVolume', 'bgmVolume', 'sfxMuted', 'bgmMuted', 'haptics', 'quality'])
+        && s.sfxVolume is number && s.sfxVolume >= 0 && s.sfxVolume <= 100
+        && s.bgmVolume is number && s.bgmVolume >= 0 && s.bgmVolume <= 100
+        && s.sfxMuted is bool
+        && s.bgmMuted is bool
+        && s.haptics is bool
+        && s.quality is string && (s.quality == 'high' || s.quality == 'eco');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'name',
+        'avatarId',
+        'playerLook',
+        'assistantName',
+        'assistantLook',
+        'activeAssistantId',
+        'unlockedAssistants',
+        'unlockedMinigames',
+        'lockRulesV2',
+        'maxStarterGrantV1',
+        'starterResetV2',
+        'fullXpCoin10kV1',
+        'spentXp',
+        'spentCoins',
+        'bonusXp',
+        'bonusCoins',
+        'azzakiGossipCursor',
+        'completedModules',
+        'sandboxDiscoveries',
+        'minigamesPlayed',
+        'minigamesWon',
+        'minigameXp',
+        'minigameCoins',
+        'unlockedPeriodicElements',
+        'csiCasesSolved',
+        'findHuntCompletedMaps',
+        'aiDifficultiesBeaten',
+        'minigameHints',
+        'tutorialCompleted',
+        'settings',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'name',
+        'avatarId',
+        'playerLook',
+        'assistantName',
+        'assistantLook',
+        'activeAssistantId',
+        'unlockedAssistants',
+        'unlockedMinigames',
+        'lockRulesV2',
+        'maxStarterGrantV1',
+        'starterResetV2',
+        'fullXpCoin10kV1',
+        'spentXp',
+        'spentCoins',
+        'bonusXp',
+        'bonusCoins',
+        'azzakiGossipCursor',
+        'completedModules',
+        'sandboxDiscoveries',
+        'minigamesPlayed',
+        'minigamesWon',
+        'minigameXp',
+        'minigameCoins',
+        'unlockedPeriodicElements',
+        'csiCasesSolved',
+        'findHuntCompletedMaps',
+        'aiDifficultiesBeaten',
+        'minigameHints',
+        'tutorialCompleted',
+        'settings',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+      && data.avatarId is string && (data.avatarId == 'miftah' || data.avatarId == 'lala' || data.avatarId == 'zahra' || data.avatarId == 'arya')
+      && isValidLook(data.playerLook)
+      && data.assistantName is string && data.assistantName.size() >= 1 && data.assistantName.size() <= 40
+      && isValidLook(data.assistantLook)
+      && data.activeAssistantId is string && data.activeAssistantId.size() >= 1 && data.activeAssistantId.size() <= 32
+      && data.unlockedAssistants is list && data.unlockedAssistants.size() <= 10
+      && (data.unlockedAssistants.size() == 0 || data.unlockedAssistants[0] is string)
+      && data.unlockedMinigames is list && data.unlockedMinigames.size() <= 12
+      && (data.unlockedMinigames.size() == 0 || data.unlockedMinigames[0] is string)
+      && data.lockRulesV2 is bool
+      && data.maxStarterGrantV1 is bool
+      && data.starterResetV2 is bool
+      && data.fullXpCoin10kV1 is bool
+      && data.spentXp is number && data.spentXp >= 0 && data.spentXp <= 10000000
+      && data.spentCoins is number && data.spentCoins >= 0 && data.spentCoins <= 10000000
+      && data.bonusXp is number && data.bonusXp >= 0 && data.bonusXp <= 10000000
+      && data.bonusCoins is number && data.bonusCoins >= 0 && data.bonusCoins <= 10000000
+      && data.azzakiGossipCursor is number && data.azzakiGossipCursor >= 0 && data.azzakiGossipCursor <= 10000
+      && data.completedModules is map && data.completedModules.size() <= 60
+      && data.sandboxDiscoveries is list && data.sandboxDiscoveries.size() <= 100
+      && (data.sandboxDiscoveries.size() == 0 || data.sandboxDiscoveries[0] is string)
+      && data.minigamesPlayed is number && data.minigamesPlayed >= 0 && data.minigamesPlayed <= 1000000
+      && data.minigamesWon is number && data.minigamesWon >= 0 && data.minigamesWon <= 1000000
+      && data.minigameXp is number && data.minigameXp >= 0 && data.minigameXp <= 10000000
+      && data.minigameCoins is number && data.minigameCoins >= 0 && data.minigameCoins <= 10000000
+      && data.unlockedPeriodicElements is list && data.unlockedPeriodicElements.size() <= 130
+      && (data.unlockedPeriodicElements.size() == 0 || data.unlockedPeriodicElements[0] is number)
+      && data.csiCasesSolved is list && data.csiCasesSolved.size() <= 30
+      && (data.csiCasesSolved.size() == 0 || data.csiCasesSolved[0] is string)
+      && data.findHuntCompletedMaps is list && data.findHuntCompletedMaps.size() <= 30
+      && (data.findHuntCompletedMaps.size() == 0 || data.findHuntCompletedMaps[0] is string)
+      && data.aiDifficultiesBeaten is list && data.aiDifficultiesBeaten.size() <= 5
+      && (data.aiDifficultiesBeaten.size() == 0 || data.aiDifficultiesBeaten[0] is string)
+      && data.minigameHints is number && data.minigameHints >= 0 && data.minigameHints <= 10000
+      && data.tutorialCompleted is bool
+      && isValidSettings(data.settings)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll([
+        'code',
+        'gameId',
+        'hostId',
+        'started',
+        'matchSeq',
+        'aiBots',
+        'aiDiff',
+        'totalRounds',
+        'matchSeed',
+        'raceChallengeId',
+        'participantCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'code',
+        'gameId',
+        'hostId',
+        'started',
+        'matchSeq',
+        'aiBots',
+        'aiDiff',
+        'totalRounds',
+        'matchSeed',
+        'raceChallengeId',
+        'participantCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidRoomCode(data.code)
+      && data.gameId is string && data.gameId.size() >= 2 && data.gameId.size() <= 40 && data.gameId.matches('^[a-z0-9_]+$')
+      && isValidId(data.hostId)
+      && data.started is bool
+      && data.matchSeq is number && data.matchSeq >= 0 && data.matchSeq <= 10000
+      && data.aiBots is number && (data.aiBots == 0 || data.aiBots == 1 || data.aiBots == 2)
+      && data.aiDiff is string && (data.aiDiff == 'easy' || data.aiDiff == 'medium' || data.aiDiff == 'hard')
+      && data.totalRounds is number && data.totalRounds >= 5 && data.totalRounds <= 50
+      && data.matchSeed is number && data.matchSeed >= 0 && data.matchSeed <= 2147483647
+      && data.raceChallengeId is string && data.raceChallengeId.size() <= 64 && data.raceChallengeId.matches('^[a-zA-Z0-9_\\-]*$')
+      && data.participantCount is number && data.participantCount >= 0 && data.participantCount <= 3
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidParticipant(data) {
+      return data.keys().hasAll([
+        'uid',
+        'roomCode',
+        'name',
+        'avatarId',
+        'score',
+        'correctCount',
+        'stepsDone',
+        'totalSteps',
+        'finished',
+        'finishMs',
+        'joinedAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'roomCode',
+        'name',
+        'avatarId',
+        'score',
+        'correctCount',
+        'stepsDone',
+        'totalSteps',
+        'finished',
+        'finishMs',
+        'joinedAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && isValidRoomCode(data.roomCode)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 24
+      && data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 32 && data.avatarId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.score is number && data.score >= 0 && data.score <= 1000000
+      && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 500
+      && data.stepsDone is number && data.stepsDone >= 0 && data.stepsDone <= 100
+      && data.totalSteps is number && data.totalSteps >= 0 && data.totalSteps <= 100
+      && data.finished is bool
+      && data.finishMs is number && data.finishMs >= -1 && data.finishMs <= 86400000
+      && data.joinedAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'avatarId',
+          'playerLook',
+          'assistantName',
+          'assistantLook',
+          'activeAssistantId',
+          'unlockedAssistants',
+          'unlockedMinigames',
+          'lockRulesV2',
+          'maxStarterGrantV1',
+          'starterResetV2',
+          'fullXpCoin10kV1',
+          'spentXp',
+          'spentCoins',
+          'bonusXp',
+          'bonusCoins',
+          'azzakiGossipCursor',
+          'completedModules',
+          'sandboxDiscoveries',
+          'minigamesPlayed',
+          'minigamesWon',
+          'minigameXp',
+          'minigameCoins',
+          'unlockedPeriodicElements',
+          'csiCasesSolved',
+          'findHuntCompletedMaps',
+          'aiDifficultiesBeaten',
+          'minigameHints',
+          'tutorialCompleted',
+          'settings',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+    }
+
+    match /rooms/{roomCode} {
+      // Direct code lookup allowed for verified users; list queries blocked to prevent scraping.
+      allow get: if isVerifiedUser() && isValidRoomCode(roomCode);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming())
+        && incoming().code == roomCode
+        && incoming().hostId == request.auth.uid
+        && incoming().started == false
+        && incoming().matchSeq == 0
+        && incoming().participantCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid));
+
+      allow update: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming())
+        && incoming().code == existing().code
+        && incoming().hostId == existing().hostId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Host updates lobby settings before match start
+          (
+            existing().hostId == request.auth.uid
+            && existing().started == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['gameId', 'aiBots', 'aiDiff', 'totalRounds', 'updatedAt'])
+          )
+          ||
+          // Action 2: Host starts or restarts a match
+          (
+            existing().hostId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'gameId',
+              'started',
+              'matchSeq',
+              'aiBots',
+              'aiDiff',
+              'totalRounds',
+              'matchSeed',
+              'raceChallengeId',
+              'updatedAt'
+            ])
+            && incoming().started == true
+            && incoming().matchSeq == existing().matchSeq + 1
+          )
+          ||
+          // Action 3: Player joins room atomically
+          (
+            existing().started == false
+            && existing().participantCount < 3
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'updatedAt'])
+            && incoming().participantCount == existing().participantCount + 1
+            && !exists(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid))
+          )
+          ||
+          // Action 4: Player leaves lobby atomically
+          (
+            existing().started == false
+            && existing().participantCount > 0
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'updatedAt'])
+            && incoming().participantCount == existing().participantCount - 1
+            && exists(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid))
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && existing().hostId == request.auth.uid;
+
+      match /participants/{participantId} {
+        allow get: if isVerifiedUser()
+          && isValidRoomCode(roomCode)
+          && isValidId(participantId)
+          && (
+            participantId == request.auth.uid
+            || exists(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid))
+          );
+
+        allow list: if isVerifiedUser()
+          && isValidRoomCode(roomCode)
+          && resource.data.roomCode == roomCode
+          && exists(/databases/$(database)/documents/rooms/$(roomCode)/participants/$(request.auth.uid));
+
+        allow create: if isVerifiedUser()
+          && isValidRoomCode(roomCode)
+          && isValidId(participantId)
+          && participantId == request.auth.uid
+          && isValidParticipant(incoming())
+          && incoming().uid == request.auth.uid
+          && incoming().roomCode == roomCode
+          && incoming().score == 0
+          && incoming().correctCount == 0
+          && incoming().stepsDone == 0
+          && incoming().finished == false
+          && incoming().finishMs == -1
+          && incoming().joinedAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/rooms/$(roomCode));
+
+        allow update: if isVerifiedUser()
+          && isValidRoomCode(roomCode)
+          && isValidId(participantId)
+          && participantId == request.auth.uid
+          && isValidParticipant(incoming())
+          && incoming().uid == existing().uid
+          && incoming().roomCode == existing().roomCode
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Update display profile before/between matches
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatarId', 'updatedAt'])
+            ||
+            // Action 2: Report live match progress while still active (terminal state locked once finished == true)
+            (
+              existing().finished == false
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'score',
+                'correctCount',
+                'stepsDone',
+                'totalSteps',
+                'finished',
+                'finishMs',
+                'updatedAt'
+              ])
+            )
+            ||
+            // Action 3: Reset own metrics to zero when entering a new rematch round
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'avatarId',
+                'score',
+                'correctCount',
+                'stepsDone',
+                'totalSteps',
+                'finished',
+                'finishMs',
+                'updatedAt'
+              ])
+              && incoming().score == 0
+              && incoming().correctCount == 0
+              && incoming().stepsDone == 0
+              && incoming().finished == false
+              && incoming().finishMs == -1
+            )
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidRoomCode(roomCode)
+          && isValidId(participantId)
+          && (
+            participantId == request.auth.uid
+            || get(/databases/$(database)/documents/rooms/$(roomCode)).data.hostId == request.auth.uid
+          );
+      }
+    }
+  }
+}

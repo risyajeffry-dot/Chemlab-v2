@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-saved player progress, XP, coins, unlocked minigames, assistants, and audio/graphics settings keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarId": { "type": "string", "enum": ["miftah", "lala", "zahra", "arya"] },
+        "playerLook": { "type": "object" },
+        "assistantName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "assistantLook": { "type": "object" },
+        "activeAssistantId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "unlockedAssistants": { "type": "array" },
+        "unlockedMinigames": { "type": "array" },
+        "lockRulesV2": { "type": "boolean" },
+        "maxStarterGrantV1": { "type": "boolean" },
+        "starterResetV2": { "type": "boolean" },
+        "fullXpCoin10kV1": { "type": "boolean" },
+        "spentXp": { "type": "number" },
+        "spentCoins": { "type": "number" },
+        "bonusXp": { "type": "number" },
+        "bonusCoins": { "type": "number" },
+        "azzakiGossipCursor": { "type": "integer" },
+        "completedModules": { "type": "object" },
+        "sandboxDiscoveries": { "type": "array" },
+        "minigamesPlayed": { "type": "integer" },
+        "minigamesWon": { "type": "integer" },
+        "minigameXp": { "type": "number" },
+        "minigameCoins": { "type": "number" },
+        "unlockedPeriodicElements": { "type": "array" },
+        "csiCasesSolved": { "type": "array" },
+        "findHuntCompletedMaps": { "type": "array" },
+        "aiDifficultiesBeaten": { "type": "array" },
+        "minigameHints": { "type": "integer" },
+        "tutorialCompleted": { "type": "boolean" },
+        "settings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "name",
+        "avatarId",
+        "playerLook",
+        "assistantName",
+        "assistantLook",
+        "activeAssistantId",
+        "unlockedAssistants",
+        "unlockedMinigames",
+        "lockRulesV2",
+        "maxStarterGrantV1",
+        "starterResetV2",
+        "fullXpCoin10kV1",
+        "spentXp",
+        "spentCoins",
+        "bonusXp",
+        "bonusCoins",
+        "azzakiGossipCursor",
+        "completedModules",
+        "sandboxDiscoveries",
+        "minigamesPlayed",
+        "minigamesWon",
+        "minigameXp",
+        "minigameCoins",
+        "unlockedPeriodicElements",
+        "csiCasesSolved",
+        "findHuntCompletedMaps",
+        "aiDifficultiesBeaten",
+        "minigameHints",
+        "tutorialCompleted",
+        "settings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Online multiplayer room for ChemLab minigame duels and practicum races.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Unique uppercase alphanumeric room invite code."
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Selected minigame identifier."
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the room host."
+        },
+        "started": {
+          "type": "boolean",
+          "description": "Whether a match has started."
+        },
+        "matchSeq": {
+          "type": "integer",
+          "description": "Monotonically increasing match sequence counter."
+        },
+        "aiBots": {
+          "type": "integer",
+          "enum": [0, 1, 2],
+          "description": "Number of AI bots filling the room."
+        },
+        "aiDiff": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"],
+          "description": "AI difficulty tier."
+        },
+        "totalRounds": {
+          "type": "integer",
+          "description": "Total rounds for quiz duel mode (5 to 50)."
+        },
+        "matchSeed": {
+          "type": "integer",
+          "description": "Deterministic PRNG seed for synchronizing question order across clients."
+        },
+        "raceChallengeId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Selected practicum race challenge ID."
+        },
+        "participantCount": {
+          "type": "integer",
+          "enum": [0, 1, 2, 3],
+          "description": "Current number of human participants in the room (max 3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was last updated."
+        }
+      },
+      "required": [
+        "code",
+        "gameId",
+        "hostId",
+        "started",
+        "matchSeq",
+        "aiBots",
+        "aiDiff",
+        "totalRounds",
+        "matchSeed",
+        "raceChallengeId",
+        "participantCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomParticipant": {
+      "title": "RoomParticipant",
+      "description": "A verified player participating in an online multiplayer room.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the participant."
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Parent room code."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display name shown in the lobby and leaderboard."
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Avatar identifier."
+        },
+        "score": {
+          "type": "number",
+          "description": "Current match score."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Number of correct answers or completed steps."
+        },
+        "stepsDone": {
+          "type": "integer",
+          "description": "Completed practicum race steps."
+        },
+        "totalSteps": {
+          "type": "integer",
+          "description": "Total practicum race steps."
+        },
+        "finished": {
+          "type": "boolean",
+          "description": "Whether the participant finished the current match."
+        },
+        "finishMs": {
+          "type": "integer",
+          "description": "Elapsed finish time in milliseconds, or -1 if unfinished."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the participant joined."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the participant state updated."
+        }
+      },
+      "required": [
+        "uid",
+        "roomCode",
+        "name",
+        "avatarId",
+        "score",
+        "correctCount",
+        "stepsDone",
+        "totalSteps",
+        "finished",
+        "finishMs",
+        "joinedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private cloud-synced player progress document owned strictly by userId."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Active multiplayer match room keyed by its uppercase 5-character room code."
+    },
+    "/rooms/{roomCode}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/RoomParticipant" },
+      "description": "Human participants inside a multiplayer room, keyed by Firebase Auth UID."
+    }
+  }
+}
